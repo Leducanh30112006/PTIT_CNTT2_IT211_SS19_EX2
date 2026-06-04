@@ -11,23 +11,17 @@ import java.time.temporal.ChronoUnit;
 import java.util.concurrent.TimeUnit;
 
 public class SecureTokenService {
-
-    // 1. KHẮC PHỤC: Chuyển thời gian sống về ngắn hạn (15 phút) thay vì 30 ngày
     private static final long ACCESS_TOKEN_EXPIRATION_MINUTES = 15;
-
-    // 2. KHẮC PHỤC: Không hardcode. Lấy Secret Key từ biến môi trường của hệ thống
     private Key getSigningKey() {
         String envSecretKey = System.getenv("JWT_SECRET_KEY");
 
-        // Cơ chế dự phòng an toàn (Fallback): Nếu không cấu hình biến môi trường,
-        // tự động sinh ngẫu nhiên một khóa chuẩn mã hóa 256-bit cực mạnh để hệ thống không bị crash
-        // và đảm bảo hacker không thể đoán trước.
+
         if (envSecretKey == null || envSecretKey.trim().isEmpty()) {
             System.err.println("[CẢNH BÁO]: Chưa cấu hình biến môi trường 'JWT_SECRET_KEY'. Tự động sinh khóa ngẫu nhiên an toàn!");
             return Keys.secretKeyFor(SignatureAlgorithm.HS256);
         }
 
-        // Đảm bảo khóa cấu hình thủ công qua biến môi trường phải đủ độ dài tối thiểu (>= 32 bytes)
+
         byte[] keyBytes = envSecretKey.getBytes();
         if (keyBytes.length < 32) {
             throw new IllegalArgumentException("Độ dài JWT_SECRET_KEY từ biến môi trường phải đạt ít nhất 32 bytes (256-bit).");
